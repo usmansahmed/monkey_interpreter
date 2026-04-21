@@ -15,6 +15,12 @@ enum class TokenType : std::uint8_t {
   Int,
   Assign,
   Plus,
+  Minus,
+  Bang,
+  Asterisk,
+  Slash,
+  Lt,
+  Gt,
   Comma,
   Semicolon,
   LParen,
@@ -22,7 +28,14 @@ enum class TokenType : std::uint8_t {
   LBrace,
   RBrace,
   Function,
-  Let
+  Let,
+  True,
+  False,
+  If,
+  Else,
+  Return,
+  Equal,
+  NotEqual
 };
 
 struct Token {
@@ -33,8 +46,24 @@ struct Token {
 class Lexer {
 public:
   Lexer(std::string input) : input_(std::move(input)) { read_char(); }
-  void read_char();
   Token next_token();
+
+private:
+  std::string input_;
+  std::size_t curr_pos_{};
+  std::size_t next_pos_{};
+  char chr_;
+
+  static constexpr std::array keywords{
+      std::pair<std::string_view, TokenType>{"fn", TokenType::Function},
+      std::pair<std::string_view, TokenType>{"let", TokenType::Let},
+      std::pair<std::string_view, TokenType>{"true", TokenType::True},
+      std::pair<std::string_view, TokenType>{"false", TokenType::False},
+      std::pair<std::string_view, TokenType>{"if", TokenType::If},
+      std::pair<std::string_view, TokenType>{"else", TokenType::Else},
+      std::pair<std::string_view, TokenType>{"return", TokenType::Return}};
+
+  void read_char();
   std::string read_if(auto);
   TokenType lookup_ident(std::string_view ident) const;
 
@@ -56,15 +85,12 @@ public:
       read_char();
     }
   }
-
-private:
-  std::string input_;
-  std::size_t curr_pos_{};
-  std::size_t next_pos_{};
-  char chr_;
-
-  static constexpr std::array keywords{
-      std::pair<std::string_view, TokenType>{"fn", TokenType::Function},
-      std::pair<std::string_view, TokenType>{"let", TokenType::Let}};
+  char peekChar() const noexcept {
+    if (next_pos_ < input_.size()) {
+      return input_[next_pos_];
+    } else {
+      return 0;
+    }
+  }
 };
 } // namespace monkey_interpreter

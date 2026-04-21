@@ -54,3 +54,98 @@ TEST_CASE("parse some keywords, identifiers and whitespaces") {
     CHECK(tok.literal == i.literal);
   }
 }
+
+TEST_CASE("parse operators and comparison tokens") {
+  using namespace monkey_interpreter;
+
+  Lexer l("!-/*5;\n"
+          "5 < 10 > 5;");
+
+  auto expected = std::to_array<Token>({
+
+      {TokenType::Bang, "!"},
+      {TokenType::Minus, "-"},
+      {TokenType::Slash, "/"},
+      {TokenType::Asterisk, "*"},
+      {TokenType::Int, "5"},
+      {TokenType::Semicolon, ";"},
+
+      {TokenType::Int, "5"},
+      {TokenType::Lt, "<"},
+      {TokenType::Int, "10"},
+      {TokenType::Gt, ">"},
+      {TokenType::Int, "5"},
+      {TokenType::Semicolon, ";"},
+
+      {TokenType::End, ""}});
+
+  for (auto &i : expected) {
+    Token tok = l.next_token();
+    CHECK(tok.type == i.type);
+    CHECK(tok.literal == i.literal);
+  }
+}
+
+TEST_CASE("parse if else and return statements") {
+  using namespace monkey_interpreter;
+
+  Lexer l("if (5 < 10) {\n"
+          "return true;\n"
+          "} else {\n"
+          "return false;\n"
+          "}");
+
+  auto expected = std::to_array<Token>({{TokenType::If, "if"},
+                                        {TokenType::LParen, "("},
+                                        {TokenType::Int, "5"},
+                                        {TokenType::Lt, "<"},
+                                        {TokenType::Int, "10"},
+                                        {TokenType::RParen, ")"},
+                                        {TokenType::LBrace, "{"},
+
+                                        {TokenType::Return, "return"},
+                                        {TokenType::True, "true"},
+                                        {TokenType::Semicolon, ";"},
+
+                                        {TokenType::RBrace, "}"},
+                                        {TokenType::Else, "else"},
+                                        {TokenType::LBrace, "{"},
+
+                                        {TokenType::Return, "return"},
+                                        {TokenType::False, "false"},
+                                        {TokenType::Semicolon, ";"},
+
+                                        {TokenType::RBrace, "}"},
+                                        {TokenType::End, ""}});
+
+  for (auto &i : expected) {
+    Token tok = l.next_token();
+    CHECK(tok.type == i.type);
+    CHECK(tok.literal == i.literal);
+  }
+}
+
+TEST_CASE("parse equality and inequality operators") {
+  using namespace monkey_interpreter;
+
+  Lexer l("10 == 10;\n"
+          "10 != 9;");
+
+  auto expected = std::to_array<Token>({{TokenType::Int, "10"},
+                                        {TokenType::Equal, "=="},
+                                        {TokenType::Int, "10"},
+                                        {TokenType::Semicolon, ";"},
+
+                                        {TokenType::Int, "10"},
+                                        {TokenType::NotEqual, "!="},
+                                        {TokenType::Int, "9"},
+                                        {TokenType::Semicolon, ";"},
+
+                                        {TokenType::End, ""}});
+
+  for (auto &i : expected) {
+    Token tok = l.next_token();
+    CHECK(tok.type == i.type);
+    CHECK(tok.literal == i.literal);
+  }
+}

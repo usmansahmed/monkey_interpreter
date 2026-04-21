@@ -1,7 +1,6 @@
 #include "monkey_interpreter/lexer.hpp"
 
 #include <algorithm>
-#include <ranges>
 
 namespace monkey_interpreter {
 
@@ -21,8 +20,14 @@ Token Lexer::next_token() {
   skip_whitespace();
   switch (chr_) {
   case '=':
-    tok.type = TokenType::Assign;
-    tok.literal = chr_;
+    if (peekChar() == '=') {
+      read_char();
+      tok.type = TokenType::Equal;
+      tok.literal = {chr_, chr_};
+    } else {
+      tok.type = TokenType::Assign;
+      tok.literal = chr_;
+    }
     break;
   case ';':
     tok.type = TokenType::Semicolon;
@@ -42,6 +47,37 @@ Token Lexer::next_token() {
     break;
   case '+':
     tok.type = TokenType::Plus;
+    tok.literal = chr_;
+    break;
+  case '-':
+    tok.type = TokenType::Minus;
+    tok.literal = chr_;
+    break;
+  case '!':
+    if (peekChar() == '=') {
+      char chr = chr_;
+      read_char();
+      tok.type = TokenType::NotEqual;
+      tok.literal = {chr, chr_};
+    } else {
+      tok.type = TokenType::Bang;
+      tok.literal = chr_;
+    }
+    break;
+  case '/':
+    tok.type = TokenType::Slash;
+    tok.literal = chr_;
+    break;
+  case '*':
+    tok.type = TokenType::Asterisk;
+    tok.literal = chr_;
+    break;
+  case '<':
+    tok.type = TokenType::Lt;
+    tok.literal = chr_;
+    break;
+  case '>':
+    tok.type = TokenType::Gt;
     tok.literal = chr_;
     break;
   case '{':
