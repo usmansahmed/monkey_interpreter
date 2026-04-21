@@ -1,5 +1,8 @@
 #include "monkey_interpreter/lexer.hpp"
 
+#include <algorithm>
+#include <ranges>
+
 namespace monkey_interpreter {
 
 void Lexer::read_char() {
@@ -15,6 +18,7 @@ void Lexer::read_char() {
 
 Token Lexer::next_token() {
   Token tok;
+  skip_whitespace();
   switch (chr_) {
   case '=':
     tok.type = TokenType::Assign;
@@ -52,10 +56,40 @@ Token Lexer::next_token() {
     tok.type = TokenType::End;
     tok.literal = "";
     break;
+  default:
+    if (is_letter(chr_)) {
+      auto ident = read_if([this](auto c) { return is_letter(c); });
+      auto type = lookup_ident(ident);
+      return {type, ident};
+    } else if (is_digit(chr_)) {
+      auto ident = read_if([this](auto c) { return is_digit(c); });
+      return {TokenType::Int, ident};
+    } else {
+      return {TokenType::Illegal, std::string{chr_}};
+    }
   }
 
   read_char();
   return tok;
+}
+
+std::string Lexer::read_if(auto func) {
+  size_t pos{curr_pos_};
+  while (func(chr_)) {
+    read_char();
+  }
+  return input_.substr(pos, curr_pos_ - pos);
+}
+
+TokenType Lexer::lookup_ident(std::string_view ident) const {
+  auto it = std::ranges::find_if(
+      keywords, [ident](const auto &p) { return p.first == ident; });
+
+  if (it != keywords.end()) {
+    return it->second;
+  } else {
+    return TokenType::Ident;
+  }
 }
 
 } // namespace monkey_interpreter

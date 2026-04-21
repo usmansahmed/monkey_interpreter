@@ -31,7 +31,7 @@ HeaderFileExtensions:
 ImplementationFileExtensions:
   - cpp
   - cxx
-HeaderFilterRegex: '.*/(include/monkey_interpreter|src)/.*'
+HeaderFilterRegex: '.*/(include/monkey_interpreter|src|tests)/.*'
 ExcludeHeaderFilterRegex: ''
 SystemHeaders:   false
 
